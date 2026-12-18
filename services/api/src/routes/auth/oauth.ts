@@ -423,14 +423,16 @@ oauthRoutes.get("/github/repo/callback", async (c) => {
       ...(projectId ? { projectId } : {}),
     });
 
-    const redirectUrl = returnUrl
-      ? `${returnUrl}?${params.toString()}`
-      : `${FRONTEND_URL}/editor/${projectId}?githubConnected=true&${params.toString()}`;
-
-    return c.redirect(redirectUrl);
+    const redirectUrl = returnUrl || `${FRONTEND_URL}/editor/${projectId}?githubConnected=true`;
+    const target = new URL(redirectUrl);
+    for (const [k, v] of params) target.searchParams.set(k, v);
+    if (!returnUrl) target.searchParams.set("githubConnected", "true");
+    return c.redirect(target.toString());
   } catch (err) {
     console.error("[OAuth] GitHub repo callback error:", err);
     const redirectUrl = returnUrl || `${FRONTEND_URL}/editor/${projectId}`;
-    return c.redirect(`${redirectUrl}?error=github_oauth_failed`);
+    const target = new URL(redirectUrl);
+    target.searchParams.set("error", "github_oauth_failed");
+    return c.redirect(target.toString());
   }
 });

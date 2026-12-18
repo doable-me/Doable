@@ -186,7 +186,7 @@ app.get("/oauth/github/copilot/callback", (c) => {
   return c.redirect(`/auth/github/copilot/callback${preserveQuery(c)}`, 308);
 });
 app.get("/oauth/github/repo/callback", (c) => {
-  return c.redirect(`/github/repo/callback${preserveQuery(c)}`, 308);
+  return c.redirect(`/auth/github/repo/callback${preserveQuery(c)}`, 308);
 });
 app.route("/", githubRoutes);
 app.route("/projects", githubProjectRoutes);
