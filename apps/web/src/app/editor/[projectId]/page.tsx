@@ -4785,7 +4785,7 @@ function EditorPageInner() {
         e.preventDefault();
         setPublishStatus("idle");
         setPublishError(null);
-        setPublishedUrl(null);
+        setPublishBuildLog(null);
         setPublishModalOpen(true);
       }
       // F11 — fullscreen
@@ -5520,8 +5520,12 @@ function EditorPageInner() {
           {/* Deploy */}
           <button
             onClick={() => {
-              setPublishStatus(publishedUrl ? "success" : "idle");
+              // Always open the deploy form so an already-published project can
+              // be redeployed/updated in place. publishedUrl stays in state and
+              // the modal reminds the user which URL will be replaced.
+              setPublishStatus("idle");
               setPublishError(null);
+              setPublishBuildLog(null);
               setPublishModalOpen(true);
             }}
             className="flex h-7 items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-brand-500 px-3 text-sm font-medium text-white shadow-lg shadow-brand-900/30 hover:brightness-110 transition-all"
@@ -7293,6 +7297,12 @@ function EditorPageInner() {
                     </button>
                   </div>
                 </div>
+
+                {publishedUrl && (
+                  <p className="rounded-md border border-border bg-secondary/60 px-3 py-2 text-xs text-muted-foreground">
+                    Already live at <span className="font-mono text-foreground break-all">{publishedUrl}</span>. Deploying again will update the live site at the same URL.
+                  </p>
+                )}
 
                 <button
                   onClick={handlePublish}
